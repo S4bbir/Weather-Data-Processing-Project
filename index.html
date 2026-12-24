@@ -3,343 +3,791 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weather &amp; Air Quality Analytics — Microsoft Fabric Project</title>
+  <title>Heat, Monsoon &amp; Air Quality — Weather Data Processing Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --purple: #a78bfa;
+      --paper: #fbf9f5;
+      --paper-alt: #f4f0e8;
+      --white: #ffffff;
+      --rule: #e6e0d5;
+      --rule-strong: #d6cfc2;
+      --ink: #1c1917;
+      --ink-2: #44403c;
+      --muted: #78716c;
+      --eyebrow: #8c8479;
+      --navy: #264663;
+      --navy-soft: rgba(38, 70, 99, 0.14);
+      --terra: #b84a27;
+      --terra-soft: rgba(184, 74, 39, 0.12);
+      --track: #ebe6dd;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
 
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 2rem 1.5rem 1.75rem;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 14.5px;
     }
-    .container { max-width: 1280px; margin: 0 auto; padding: 0 1.25rem; }
-    .hero-top {
+    a { color: var(--ink); text-decoration: none; }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* TOP META BAR */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 22px 0 18px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--eyebrow);
+    }
+
+    /* EDITORIAL HERO */
+    .hero {
+      padding-bottom: 26px;
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(32px, 4.4vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 820px;
+    }
+    .hero p.lead {
+      margin-top: 16px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 600px;
+    }
+
+    /* NUMBERED TABS */
+    .tab-nav {
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 30px;
+    }
+    .tab-list {
+      display: flex;
+      gap: 28px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-list::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 0 13px;
+      margin-bottom: -1px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn .num {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--eyebrow);
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--terra);
+    }
+    .tab-btn.active .num { color: var(--terra); }
+
+    .tab-panel { display: none; padding-bottom: 64px; }
+    .tab-panel.active { display: block; }
+
+    /* KPI STRIP (4-COL WITH VERTICAL HAIRLINES) */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 22px 0;
+      margin-bottom: 42px;
+    }
+    .kpi-item {
+      padding: 0 24px;
+      border-right: 1px solid var(--rule);
+    }
+    .kpi-item:first-child { padding-left: 0; }
+    .kpi-item:last-child { border-right: none; padding-right: 0; }
+    .kpi-eyebrow {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--eyebrow);
+      margin-bottom: 6px;
+    }
+    .kpi-number {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-number.accent { color: var(--terra); }
+    .kpi-note {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* SUMMARY OF FINDINGS 2-COL SPLIT */
+    .findings-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.95fr;
+      gap: 48px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 42px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--eyebrow);
+      margin-bottom: 10px;
+    }
+    .eyebrow.terra { color: var(--terra); }
+    .findings-left h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 26px;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .findings-left p {
+      color: var(--ink-2);
+      font-size: 14px;
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+    .inline-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 2px;
+      cursor: pointer;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: var(--sans);
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .inline-cta:hover { color: var(--terra); border-bottom-color: var(--terra); }
+
+    .rq-brief {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .rq-brief:first-child { padding-top: 0; }
+    .rq-brief:last-child { border-bottom: none; padding-bottom: 0; }
+    .rq-brief p {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+    .rq-brief strong { color: var(--ink); font-weight: 600; }
+
+    /* FIGURES 2-COL */
+    .figures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 42px;
+    }
+    .figure-block h3 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 20px;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .figure-block .fig-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      min-height: 38px;
+    }
+    .chart-box {
+      background: var(--white);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      padding: 18px 16px 14px;
+      height: 290px;
+      position: relative;
+    }
+    .chart-box.tall { height: 370px; }
+    .fig-footnote {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--eyebrow);
+    }
+
+    /* BOTTOM 3-COL ANALYTICAL BREAKDOWN */
+    .three-col {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.05fr;
+      gap: 40px;
+    }
+    .col-head h3 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 19px;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .col-head p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* Bar list (like Booking Channels) */
+    .bar-row { margin-bottom: 13px; }
+    .bar-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+    .bar-row-top .name { color: var(--ink); font-weight: 500; }
+    .bar-row-top .val {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      height: 5px;
+      background: var(--track);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--navy);
+      border-radius: 2px;
+    }
+    .bar-fill.terra { background: var(--terra); }
+
+    /* Key-value list (like Five Properties) */
+    .kv-list { list-style: none; }
+    .kv-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 13.5px;
+    }
+    .kv-list li:first-child { padding-top: 2px; }
+    .kv-list .k { color: var(--ink); font-weight: 500; }
+    .kv-list .v {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .kv-list .v.terra { color: var(--terra); font-weight: 600; }
+    .sub-block {
+      margin-top: 20px;
+    }
+    .sub-block p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Step log (like Cleaning Log) */
+    .log-item {
+      margin-bottom: 14px;
+    }
+    .log-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .log-title .step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--eyebrow);
+      margin-right: 6px;
+    }
+    .log-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.48;
+      padding-left: 22px;
+    }
+
+    /* CONTROLS & TABLES FOR TABS 02, 03, 04 */
+    .control-bar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      gap: 16px;
+      align-items: flex-end;
+      padding: 18px 0 22px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 26px;
     }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 0.35rem;
-      font-size: 0.78rem; font-weight: 600;
-      padding: 0.25rem 0.65rem; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--eyebrow);
     }
-    .badge.green { background: rgba(16, 185, 129, 0.14); color: var(--accent-2); border-color: rgba(16, 185, 129, 0.35); }
-    .badge.purple { background: rgba(167, 139, 250, 0.14); color: var(--purple); border-color: rgba(167, 139, 250, 0.35); }
-
-    h1 { font-size: clamp(1.6rem, 3vw, 2.35rem); font-weight: 800; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); max-width: 780px; margin-top: 0.45rem; font-size: 0.98rem; }
-
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 0.4rem;
-      padding: 0.55rem 1rem; border-radius: 0.5rem;
-      font-size: 0.88rem; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    select {
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--white);
+      border: 1px solid var(--rule-strong);
+      border-radius: 3px;
+      padding: 8px 12px;
+      min-width: 190px;
+      cursor: pointer;
     }
-    .btn:hover { background: #26354d; border-color: var(--accent); text-decoration: none; transform: translateY(-1px); }
-    .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .btn.primary:hover { background: #0369a1; }
+    select:focus { outline: 2px solid var(--terra); outline-offset: 1px; }
 
-    nav.tabs {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+    .section-title {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 24px;
+      color: var(--ink);
+      margin-bottom: 6px;
     }
-    .tab-bar { display: flex; gap: 0.25rem; overflow-x: auto; padding: 0.5rem 0; }
-    .tab-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 0.55rem 1rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem;
-      cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s;
-    }
-    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
-    .tab-btn.active { color: #fff; background: #0284c7; }
-
-    main { padding: 1.75rem 0 4rem; }
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1.15rem 1.25rem;
-    }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-val { font-size: 1.85rem; font-weight: 800; margin-top: 0.2rem; color: var(--text); }
-    .kpi-sub { font-size: 0.82rem; color: var(--accent-2); margin-top: 0.2rem; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.85rem;
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-    }
-    .card-header {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 0.75rem; margin-bottom: 1rem;
-    }
-    .card h2 { font-size: 1.15rem; font-weight: 700; }
-    .card p.desc { color: var(--muted); font-size: 0.9rem; margin-top: 0.2rem; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; }
-    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-    select, input {
-      background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 0.45rem;
-      padding: 0.45rem 0.75rem; font-size: 0.88rem;
-    }
-    label { font-size: 0.85rem; color: var(--muted); }
-
-    .chart-wrap { position: relative; height: 340px; width: 100%; }
-    .chart-wrap.tall { height: 400px; }
-
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 0.6rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 0.6rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { background: var(--surface-2); color: var(--accent); font-weight: 700; position: sticky; top: 0; }
-    tr:hover td { background: rgba(56, 189, 248, 0.06); }
-
-    .pill {
-      display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px;
-      font-size: 0.75rem; font-weight: 600;
-    }
-    .pill.bd { background: rgba(16, 185, 129, 0.18); color: #34d399; }
-    .pill.bench { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
-    .pill.pass { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-
-    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.25rem; }
-    .fig-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 0.8rem; overflow: hidden;
-    }
-    .fig-card img { width: 100%; height: auto; display: block; background: #fff; }
-    .fig-caption { padding: 0.9rem 1rem; }
-    .fig-caption h3 { font-size: 0.98rem; margin-bottom: 0.25rem; }
-    .fig-caption p { font-size: 0.84rem; color: var(--muted); }
-
-    .arch-flow {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
-      margin: 1rem 0 1.25rem;
-    }
-    .arch-node {
-      flex: 1 1 180px; background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 0.7rem; padding: 0.9rem;
-    }
-    .arch-node strong { display: block; color: var(--accent); font-size: 0.9rem; margin-bottom: 0.25rem; }
-    .arch-node span { font-size: 0.8rem; color: var(--muted); }
-    .arch-arrow { font-size: 1.35rem; color: var(--accent-2); font-weight: 800; }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.5rem 0;
+    .section-desc {
+      font-size: 14px;
       color: var(--muted);
-      font-size: 0.85rem;
-      text-align: center;
+      margin-bottom: 20px;
+      max-width: 720px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--white);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      margin-bottom: 32px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--eyebrow);
+      background: var(--paper-alt);
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-2);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #faf7f0; }
+    td strong { color: var(--ink); font-weight: 600; }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .tag.bd { background: var(--terra-soft); color: var(--terra); }
+    .tag.bench { background: var(--navy-soft); color: var(--navy); }
+    .tag.pass { background: rgba(22, 101, 52, 0.1); color: #166534; }
+
+    .gallery-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 36px;
+    }
+    .img-card {
+      background: var(--white);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .img-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-bottom: 1px solid var(--rule);
+    }
+    .img-card .cap {
+      padding: 14px 16px;
+    }
+    .img-card .cap h4 {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 500;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .img-card .cap p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--paper-alt);
+      border-top: 1px solid var(--rule);
+      padding: 22px 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--eyebrow);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a { color: var(--ink-2); }
+    .footer-links a:hover { color: var(--terra); text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); row-gap: 20px; }
+      .kpi-item { border-right: none; padding: 0 12px 0 0; }
+      .findings-grid, .figures-grid, .three-col, .gallery-2 { grid-template-columns: 1fr; gap: 28px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="hero-top">
-        <div>
-          <div class="badge-row">
-            <span class="badge">Microsoft Fabric Lakehouse &amp; Pipeline</span>
-            <span class="badge green">BDS2203 Data Processing</span>
-            <span class="badge purple">Full-Year 2025 · 12 Cities</span>
-          </div>
-          <h1>Weather Data Processing Project</h1>
-          <p class="subtitle">
-            End-to-end analytics pipeline integrating 4 real-world API &amp; metadata sources across all 8 Bangladesh divisional cities
-            and 4 regional/global benchmarks (Kolkata, Delhi, Singapore, Tokyo) — engineered in Microsoft Fabric
-            (<code>Weather Data Processing Project</code>) and mirrored in Python/SQLite.
+  <div class="wrap">
+    <div class="topbar">
+      <span>DATA PROCESSING &middot; BDS2203 &middot; FINAL PROJECT</span>
+      <span>IDs: 25-61192-1 / 25-61409-1</span>
+    </div>
+
+    <header class="hero">
+      <h1>Heat, Monsoon &amp; Air Quality Across Bangladesh and Regional Benchmarks</h1>
+      <p class="lead">
+        An interactive companion to our 4,380-day Microsoft Fabric study across all eight Bangladesh divisional cities
+        and four benchmark cities — Kolkata, Delhi, Singapore, and Tokyo.
+      </p>
+    </header>
+
+    <nav class="tab-nav" aria-label="Primary sections">
+      <div class="tab-list">
+        <button class="tab-btn active" data-tab="findings"><span class="num">01</span> Findings &amp; EDA</button>
+        <button class="tab-btn" data-tab="explorer"><span class="num">02</span> City Explorer</button>
+        <button class="tab-btn" data-tab="sql"><span class="num">03</span> SQL Research (RQ1–RQ7)</button>
+        <button class="tab-btn" data-tab="methods"><span class="num">04</span> Fabric &amp; Methods</button>
+      </div>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- TAB 01: FINDINGS & EDA                                -->
+    <!-- ===================================================== -->
+    <section id="panel-findings" class="tab-panel active">
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <div class="kpi-eyebrow">Daily Fact Records</div>
+          <div class="kpi-number">4,380</div>
+          <div class="kpi-note">365 days &times; 12 cities &middot; 100% complete</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-eyebrow">Hourly AQI Corpus</div>
+          <div class="kpi-number">105.1K</div>
+          <div class="kpi-note">Aggregated to daily PM2.5 &amp; US AQI</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-eyebrow">Wettest Division</div>
+          <div class="kpi-number">3,920 mm</div>
+          <div class="kpi-note">Sylhet &middot; 69.8% monsoon share</div>
+        </div>
+        <div class="kpi-item">
+          <div class="kpi-eyebrow">Peak Mean US AQI</div>
+          <div class="kpi-number accent">198.6</div>
+          <div class="kpi-note">Delhi (#1) &middot; Rajshahi 139.0 in BD</div>
+        </div>
+      </div>
+
+      <div class="findings-grid">
+        <div class="findings-left">
+          <div class="eyebrow">Summary of Findings</div>
+          <h2>One stark seasonal inversion, and a coastal clean-air advantage.</h2>
+          <p>
+            After ingesting and reconciling four live meteorological, air-quality, World Bank, and WMO sources
+            inside Microsoft Fabric (<code>LH_Reconciled_Weather</code> &rarr; <code>LH_Analytical_Weather</code>),
+            we tested seven SQL research questions across 4,380 full-year 2025 city-days.
           </p>
+          <button class="inline-cta" onclick="switchTab('explorer')">Open interactive city explorer &rarr;</button>
         </div>
-        <div class="hero-actions">
-          <a class="btn primary" href="https://github.com/S4bbir/Weather-Data-Processing-Project" target="_blank" rel="noopener">GitHub Repo</a>
-          <a class="btn" href="report/Team-4_Weather_Data_Processing_Report.pdf" target="_blank" rel="noopener">PDF Report</a>
-          <a class="btn" href="code/04_sql_analysis.sql" target="_blank" rel="noopener">SQL Queries</a>
-        </div>
-      </div>
-    </div>
-  </header>
 
-  <nav class="tabs">
-    <div class="container">
-      <div class="tab-bar">
-        <button class="tab-btn active" data-tab="overview">Overview &amp; KPIs</button>
-        <button class="tab-btn" data-tab="explorer">Interactive City Explorer</button>
-        <button class="tab-btn" data-tab="rq">7 SQL Research Questions</button>
-        <button class="tab-btn" data-tab="fabric">Microsoft Fabric Architecture</button>
-        <button class="tab-btn" data-tab="charts">Publication Figures</button>
-      </div>
-    </div>
-  </nav>
-
-  <main class="container">
-    <!-- TAB 1: OVERVIEW -->
-    <section id="tab-overview" class="section active">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Daily Fact Records</div>
-          <div class="kpi-val">4,380</div>
-          <div class="kpi-sub">365 days × 12 cities (100% complete)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Hourly AQI Observations</div>
-          <div class="kpi-val">105,120</div>
-          <div class="kpi-sub">Aggregated to daily PM2.5 &amp; US AQI</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Data Quality Checks</div>
-          <div class="kpi-val">11 / 11</div>
-          <div class="kpi-sub">100% passed in Reconciled Layer</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Top Livability Score</div>
-          <div class="kpi-val">62.53</div>
-          <div class="kpi-sub">Singapore (#1) · Chattogram #1 in BD (56.17)</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Wettest BD Division</div>
-          <div class="kpi-val">3,919.8 mm</div>
-          <div class="kpi-sub">Sylhet (195 rainy days · 69.8% monsoon)</div>
+        <div class="findings-right">
+          <div class="rq-brief">
+            <div class="eyebrow terra">RQ1 &middot; Where are extreme heat days concentrated?</div>
+            <p>
+              <strong>Inland northwest and Gangetic basins.</strong> Delhi (98 days &ge;35&deg;C), Kolkata (58),
+              and Rajshahi (50) experience severe pre-monsoon heat waves, whereas coastal Chattogram records just
+              4 days and equatorial Singapore records 0.
+            </p>
+          </div>
+          <div class="rq-brief">
+            <div class="eyebrow terra">RQ3 &middot; Does rainfall measurably wash out air pollution?</div>
+            <p>
+              <strong>Yes — cutting PM2.5 by up to 50%.</strong> Across all four seasons, rainy days (&ge;1 mm)
+              dramatically lower particulate loads. In winter, dry days average 81.3 &mu;g/m&sup3; PM2.5 (161.5 US AQI)
+              versus 40.7 &mu;g/m&sup3; (102.6 US AQI) on rainy days.
+            </p>
+          </div>
+          <div class="rq-brief">
+            <div class="eyebrow terra">RQ7 &middot; Which cities rank highest in overall climate livability?</div>
+            <p>
+              <strong>Singapore (62.5) and Chattogram (56.2) lead the Composite Comfort Index.</strong>
+              Chattogram outperforms Tokyo (44.1) and every inland Bangladesh division, driven by Bay of Bengal
+              ventilation and the lowest pollution burden in Bangladesh (82.8 mean US AQI).
+            </p>
+          </div>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Composite Comfort Index Ranking (RQ7)</h2>
-              <p class="desc">Annual livability score balancing temperature comfort &amp; air quality (higher = better).</p>
-            </div>
-            <select id="groupFilterOverview">
-              <option value="ALL">All 12 Cities</option>
-              <option value="Bangladesh">Bangladesh (8 Cities)</option>
-              <option value="Regional/Global Benchmark">Benchmarks (4 Cities)</option>
-            </select>
+      <div class="figures-grid">
+        <div class="figure-block">
+          <div class="eyebrow">Figure 1 &middot; Seasonal Inversion</div>
+          <h3>Winter AQI surges 2.2&times; above monsoon lows</h3>
+          <p class="fig-sub">
+            Monthly mean US AQI (bars) and mean temperature in &deg;C (line) across all 8 Bangladesh divisions.
+            Terracotta bars mark the Nov&ndash;Feb peak pollution season.
+          </p>
+          <div class="chart-box">
+            <canvas id="figSeasonality"></canvas>
           </div>
-          <div class="chart-wrap"><canvas id="chartComfort"></canvas></div>
+          <div class="fig-footnote" id="fig1Footnote">Loading monthly Bangladesh series&hellip;</div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Extreme Heat Days (&ge; 35&deg;C) vs. Annual US AQI</h2>
-              <p class="desc">Compare thermal stress and air pollution burden across every city.</p>
-            </div>
+        <div class="figure-block">
+          <div class="eyebrow">Figure 2 &middot; Composite Comfort Index</div>
+          <h3>Coastal Chattogram ranks #2 overall behind Singapore</h3>
+          <p class="fig-sub">
+            Annual Composite Comfort Index (0&ndash;100) balancing thermal comfort and air quality across all 12 cities.
+            Terracotta marks Bangladesh divisions; navy marks benchmarks.
+          </p>
+          <div class="chart-box">
+            <canvas id="figComfort"></canvas>
           </div>
-          <div class="chart-wrap"><canvas id="chartHeatAqi"></canvas></div>
+          <div class="fig-footnote">Top BD: Chattogram (56.2) &middot; Top Global: Singapore (62.5) &middot; Lowest: Delhi (18.2)</div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>City Dimension &amp; Key 2025 Metrics</h2>
-            <p class="desc">Integrated from Open-Meteo Weather, Open-Meteo Air Quality, World Bank API, and WMO codes.</p>
+      <div class="three-col">
+        <div>
+          <div class="col-head">
+            <h3>Bangladesh Rainfall</h3>
+            <p>Monsoon accounts for 60&ndash;71% of annual total</p>
           </div>
+          <div id="rainfallBars"></div>
         </div>
-        <div class="table-wrap">
-          <table id="citySummaryTable">
-            <thead>
-              <tr>
-                <th>City</th><th>Country</th><th>Group</th><th>Climate Zone</th>
-                <th>Avg Temp (&deg;C)</th><th>Peak (&deg;C)</th><th>Heat Days (&ge;35&deg;C)</th>
-                <th>Avg US AQI</th><th>Unhealthy Days</th><th>Comfort Index</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 2: INTERACTIVE CITY EXPLORER -->
-    <section id="tab-explorer" class="section">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Monthly City Comparison Explorer (2025)</h2>
-            <p class="desc">Select up to two cities and any meteorological or air-quality KPI to compare month by month.</p>
+        <div>
+          <div class="col-head">
+            <h3>Air Quality Ranking</h3>
+            <p>Annual mean US AQI across 12 cities (RQ4)</p>
           </div>
-          <div class="controls">
-            <label>City A: <select id="cityA"></select></label>
-            <label>City B: <select id="cityB"></select></label>
-            <label>Metric:
-              <select id="metricSelect">
-                <option value="avg_temp_c">Mean Temperature (&deg;C)</option>
-                <option value="max_temp_c">Peak Temperature (&deg;C)</option>
-                <option value="total_precip_mm">Total Precipitation (mm)</option>
-                <option value="avg_us_aqi">Mean US AQI</option>
-                <option value="avg_pm2_5">Mean PM2.5 (&mu;g/m&sup3;)</option>
-                <option value="avg_comfort_index">Composite Comfort Index</option>
-                <option value="avg_humidity_pct">Mean Humidity (%)</option>
-              </select>
-            </label>
+          <ul class="kv-list" id="aqiList"></ul>
+          <div class="sub-block">
+            <div class="eyebrow">Integrated Sources</div>
+            <p>
+              Open-Meteo Weather API (4,380d) &middot; Open-Meteo Air Quality (105,120h) &middot;
+              World Bank Country API &middot; WMO Weather Codes JSON.
+            </p>
           </div>
         </div>
-        <div class="chart-wrap tall"><canvas id="chartCompare"></canvas></div>
-      </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Rain Washout Effect on Air Quality (RQ3)</h2>
-            <p class="desc">Dry days (&lt;1 mm) vs. Rainy days (&ge;1 mm) across all 4 seasons — precipitation cuts PM2.5 by up to 50%.</p>
+        <div>
+          <div class="col-head">
+            <h3>Fabric ETL Log</h3>
+            <p>5-stage branching pipeline (11/11 DQ checks)</p>
+          </div>
+          <div class="log-item">
+            <div class="log-title"><span class="step-num">01</span> Raw Data Acquisition</div>
+            <div class="log-desc">NB_00 ingests 4 live REST API &amp; JSON/CSV sources into OneLake Raw storage.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-title"><span class="step-num">02</span> Reconciled Layer &amp; DQ</div>
+            <div class="log-desc">NB_01 cleans, types, and validates 11 PK/FK/domain checks into LH_Reconciled_Weather.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-title"><span class="step-num">03</span> Analytical Star Schema</div>
+            <div class="log-desc">NB_02 builds 3 dimensions, 4,380-row fact table, and 3 marts in LH_Analytical_Weather.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-title"><span class="step-num">04</span> Parallel Spark SQL (RQ1&ndash;RQ7)</div>
+            <div class="log-desc">NB_03 executes joins, CTEs, and window functions into 7 materialized result tables.</div>
+          </div>
+          <div class="log-item">
+            <div class="log-title"><span class="step-num">05</span> Figures &amp; Power BI Layer</div>
+            <div class="log-desc">NB_04 exports 6 publication charts and feeds Weather_Analytics_Dashboard.</div>
           </div>
         </div>
-        <div class="chart-wrap"><canvas id="chartWashout"></canvas></div>
       </div>
     </section>
 
-    <!-- TAB 3: 7 SQL RESEARCH QUESTIONS -->
-    <section id="tab-rq" class="section">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Materialized SQL Research Question Results (RQ1–RQ7)</h2>
-            <p class="desc">Executed on <code>LH_Analytical_Weather</code> (Spark SQL) and verified in SQLite.</p>
+    <!-- ===================================================== -->
+    <!-- TAB 02: INTERACTIVE CITY EXPLORER                     -->
+    <!-- ===================================================== -->
+    <section id="panel-explorer" class="tab-panel">
+      <div class="eyebrow terra">Interactive Comparison</div>
+      <h2 class="section-title">Monthly City-vs-City Climate &amp; AQI Explorer</h2>
+      <p class="section-desc">
+        Compare any two of the 12 cities across all 12 months of 2025 using live data from
+        <code>agg_monthly_city_summary.csv</code>.
+      </p>
+
+      <div class="control-bar">
+        <div class="field">
+          <label for="cityA">Primary City (Terracotta)</label>
+          <select id="cityA"></select>
+        </div>
+        <div class="field">
+          <label for="cityB">Comparison City (Navy)</label>
+          <select id="cityB"></select>
+        </div>
+        <div class="field">
+          <label for="metricSelect">Metric</label>
+          <select id="metricSelect">
+            <option value="avg_us_aqi">Mean US AQI</option>
+            <option value="avg_pm2_5">Mean PM2.5 (&mu;g/m&sup3;)</option>
+            <option value="avg_temp_c">Mean Temperature (&deg;C)</option>
+            <option value="max_temp_c">Peak Temperature (&deg;C)</option>
+            <option value="total_precip_mm">Total Precipitation (mm)</option>
+            <option value="avg_comfort_index">Composite Comfort Index</option>
+            <option value="avg_humidity_pct">Mean Humidity (%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="figures-grid" style="margin-bottom: 36px; padding-bottom: 36px;">
+        <div class="figure-block">
+          <div class="eyebrow">Monthly Profile &middot; 2025</div>
+          <h3 id="compareTitle">Dhaka vs. Singapore — Mean US AQI</h3>
+          <p class="fig-sub">Month-by-month comparison across the full calendar year.</p>
+          <div class="chart-box tall">
+            <canvas id="figCompare"></canvas>
           </div>
-          <select id="rqSelect">
+        </div>
+        <div class="figure-block">
+          <div class="eyebrow">Figure 3 &middot; Rain Washout (RQ3)</div>
+          <h3>Dry vs. Rainy Day PM2.5 by Season</h3>
+          <p class="fig-sub">Precipitation consistently reduces airborne particulates across every season.</p>
+          <div class="chart-box tall">
+            <canvas id="figWashout"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="eyebrow">All 12 Cities &middot; Annual Summary</div>
+      <h3 class="section-title" style="font-size:21px;">City Dimension &amp; Integrated 2025 KPIs</h3>
+      <div class="table-wrap">
+        <table id="citySummaryTable">
+          <thead>
+            <tr>
+              <th>City</th><th>Country</th><th>Group</th><th>Climate Zone</th>
+              <th>Avg Temp</th><th>Peak Temp</th><th>Heat &ge;35&deg;C</th>
+              <th>Avg US AQI</th><th>Unhealthy Days</th><th>Comfort Index</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- TAB 03: SQL RESEARCH (RQ1-RQ7)                        -->
+    <!-- ===================================================== -->
+    <section id="panel-sql" class="tab-panel">
+      <div class="eyebrow terra">Materialized Analytical Tables</div>
+      <h2 class="section-title">Seven SQL Research Questions (RQ1&ndash;RQ7)</h2>
+      <p class="section-desc">
+        Every query below was executed on <code>LH_Analytical_Weather</code> in Microsoft Fabric Spark SQL and
+        verified locally in SQLite using multi-table joins, CTEs, aggregations, and window functions.
+      </p>
+
+      <div class="control-bar">
+        <div class="field" style="min-width: 340px;">
+          <label for="rqSelect">Select Research Question</label>
+          <select id="rqSelect" style="min-width: 340px;">
             <option value="rq1">RQ1: Extreme Heat Days &amp; Diurnal Temperature Range</option>
             <option value="rq2">RQ2: Bangladesh Divisional Monsoon Rainfall Concentration</option>
             <option value="rq3">RQ3: Seasonal Rain Washout Effect on PM2.5 &amp; US AQI</option>
@@ -349,124 +797,110 @@
             <option value="rq7">RQ7: Composite Climate &amp; Air-Quality Livability Ranking</option>
           </select>
         </div>
-        <div class="table-wrap">
-          <table id="rqTable"><thead></thead><tbody></tbody></table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: MICROSOFT FABRIC ARCHITECTURE -->
-    <section id="tab-fabric" class="section">
-      <div class="card">
-        <h2>Microsoft Fabric Workspace: <code>Weather Data Processing Project</code></h2>
-        <p class="desc">
-          End-to-end 5-stage branching Medallion / Reconciled-to-Analytical architecture orchestrated by
-          <code>PL_Weather_EndToEnd_ETL</code> across two Lakehouses (<code>LH_Reconciled_Weather</code> and <code>LH_Analytical_Weather</code>).
-        </p>
-
-        <div class="arch-flow">
-          <div class="arch-node">
-            <strong>1. Data Acquisition</strong>
-            <span><code>NB_00_Raw_Data_Acquisition</code><br/>Open-Meteo Weather &amp; AQ, World Bank API, WMO JSON &rarr; OneLake Raw</span>
-          </div>
-          <div class="arch-arrow">&rarr;</div>
-          <div class="arch-node">
-            <strong>2. ETL Pipeline 1</strong>
-            <span><code>NB_01_ETL_Reconciled</code><br/>Clean, standardize, 11 DQ checks &rarr; <code>LH_Reconciled_Weather</code></span>
-          </div>
-          <div class="arch-arrow">&rarr;</div>
-          <div class="arch-node">
-            <strong>3. ETL Pipeline 2</strong>
-            <span><code>NB_02_ETL_Analytical</code><br/>Star Schema (3 dims + fact + 3 marts) &rarr; <code>LH_Analytical_Weather</code></span>
-          </div>
-          <div class="arch-arrow">&rarr;</div>
-          <div class="arch-node">
-            <strong>4A &amp; 4B Parallel Fork</strong>
-            <span><code>NB_03_SQL_Analysis</code> (7 RQs)<br/><code>NB_04_Visualizations_Findings</code> + Power BI Dashboard</span>
-          </div>
-        </div>
-
-        <div class="gallery">
-          <div class="fig-card">
-            <img src="charts/report_figs/fabric_pipeline_live.png" alt="Microsoft Fabric Live Pipeline" loading="lazy" />
-            <div class="fig-caption">
-              <h3>Live Microsoft Fabric Pipeline (<code>PL_Weather_EndToEnd_ETL</code>)</h3>
-              <p>5-stage branching orchestration with parallel SQL Analysis &amp; Visualization fork.</p>
-            </div>
-          </div>
-          <div class="fig-card">
-            <img src="charts/report_figs/fabric_lineage_live.png" alt="Microsoft Fabric Lineage" loading="lazy" />
-            <div class="fig-caption">
-              <h3>Microsoft Fabric Workspace Lineage</h3>
-              <p>End-to-end data lineage across Lakehouses, SQL Analytics Endpoints, Notebooks, and Semantic Models.</p>
-            </div>
-          </div>
+        <div class="link-row">
+          <a class="inline-cta" href="code/04_sql_analysis.sql" target="_blank" rel="noopener">View full SQL script &rarr;</a>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <h2>Automated Data Quality Validation Log</h2>
-            <p class="desc">All 11 schema, null-key, primary-key, domain-bounds, and foreign-key assertions passed.</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table id="dqTable">
-            <thead><tr><th>Timestamp</th><th>Check Name</th><th>Status</th><th>Details</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
+      <div class="table-wrap">
+        <table id="rqTable"><thead></thead><tbody></tbody></table>
       </div>
-    </section>
 
-    <!-- TAB 5: PUBLICATION CHARTS -->
-    <section id="tab-charts" class="section">
-      <div class="gallery">
-        <div class="fig-card">
+      <div class="eyebrow">Publication Figures</div>
+      <h3 class="section-title" style="font-size:21px; margin-bottom:18px;">Exported High-Resolution Charts</h3>
+      <div class="gallery-2">
+        <div class="img-card">
           <img src="charts/fig1_extreme_heat_by_city.png" alt="Extreme Heat by City" loading="lazy" />
-          <div class="fig-caption"><h3>Figure 1: Extreme Heat Days (&ge;35&deg;C)</h3><p>Delhi (98), Kolkata (58), and Rajshahi (50) lead 2025 heat stress.</p></div>
+          <div class="cap"><h4>Fig 1. Extreme Heat Days (&ge;35&deg;C)</h4><p>Delhi (98), Kolkata (58), and Rajshahi (50) lead thermal stress.</p></div>
         </div>
-        <div class="fig-card">
+        <div class="img-card">
           <img src="charts/fig2_bd_monsoon_rainfall.png" alt="Bangladesh Monsoon Rainfall" loading="lazy" />
-          <div class="fig-caption"><h3>Figure 2: Bangladesh Divisional Monsoon Rainfall</h3><p>Sylhet receives 3,919.8 mm — more than 2.6× Rajshahi.</p></div>
+          <div class="cap"><h4>Fig 2. Bangladesh Divisional Rainfall</h4><p>Sylhet (3,919.8 mm) receives 2.65&times; the rainfall of Rajshahi.</p></div>
         </div>
-        <div class="fig-card">
+        <div class="img-card">
           <img src="charts/fig3_rain_washout_aqi.png" alt="Rain Washout Effect" loading="lazy" />
-          <div class="fig-caption"><h3>Figure 3: Rain Washout Effect on Air Quality</h3><p>Winter dry days average 81.3 &mu;g/m&sup3; PM2.5 vs. 40.7 &mu;g/m&sup3; on rainy days.</p></div>
+          <div class="cap"><h4>Fig 3. Rain Washout on PM2.5 &amp; AQI</h4><p>Rainy days slash winter PM2.5 from 81.3 to 40.7 &mu;g/m&sup3;.</p></div>
         </div>
-        <div class="fig-card">
-          <img src="charts/fig4_aqi_benchmark.png" alt="AQI Benchmark" loading="lazy" />
-          <div class="fig-caption"><h3>Figure 4: Regional &amp; Global US AQI Benchmark</h3><p>Chattogram (82.8 AQI) outperforms Tokyo and approaches Singapore.</p></div>
+        <div class="img-card">
+          <img src="charts/fig4_aqi_benchmark.png" alt="Regional AQI Benchmark" loading="lazy" />
+          <div class="cap"><h4>Fig 4. Regional &amp; Global AQI Benchmark</h4><p>Chattogram (82.8 AQI) outperforms Tokyo and approaches Singapore.</p></div>
         </div>
-        <div class="fig-card">
-          <img src="charts/fig5_monthly_temp_aqi_trends.png" alt="Monthly Temp and AQI Trends" loading="lazy" />
-          <div class="fig-caption"><h3>Figure 5: Monthly Temperature &amp; AQI Trends</h3><p>Inverse seasonality: peak heat in pre-monsoon, peak pollution in winter.</p></div>
+        <div class="img-card">
+          <img src="charts/fig5_monthly_temp_aqi_trends.png" alt="Monthly Temp and AQI" loading="lazy" />
+          <div class="cap"><h4>Fig 5. Monthly Temperature &amp; AQI Trends</h4><p>Inverse seasonality between pre-monsoon heat and winter smog.</p></div>
         </div>
-        <div class="fig-card">
+        <div class="img-card">
           <img src="charts/fig6_comfort_index_ranking.png" alt="Comfort Index Ranking" loading="lazy" />
-          <div class="fig-caption"><h3>Figure 6: Composite Comfort Index Ranking</h3><p>Multi-factor livability combining thermal comfort and clean air.</p></div>
+          <div class="cap"><h4>Fig 6. Composite Comfort Index</h4><p>Multi-factor livability score across all 12 cities.</p></div>
         </div>
       </div>
     </section>
-  </main>
+
+    <!-- ===================================================== -->
+    <!-- TAB 04: FABRIC & METHODS                              -->
+    <!-- ===================================================== -->
+    <section id="panel-methods" class="tab-panel">
+      <div class="eyebrow terra">Microsoft Fabric Workspace</div>
+      <h2 class="section-title">Weather Data Processing Project — Architecture &amp; Audit</h2>
+      <p class="section-desc">
+        Orchestrated in Microsoft Fabric via <code>PL_Weather_EndToEnd_ETL</code> across two Lakehouses
+        (<code>LH_Reconciled_Weather</code> and <code>LH_Analytical_Weather</code>) and five PySpark notebooks
+        with a parallel SQL &amp; Visualization fork.
+      </p>
+
+      <div class="link-row" style="margin-bottom: 28px;">
+        <a class="inline-cta" href="https://github.com/S4bbir/Weather-Data-Processing-Project" target="_blank" rel="noopener">GitHub Repository &rarr;</a>
+        <a class="inline-cta" href="report/Team-4_Weather_Data_Processing_Report.pdf" target="_blank" rel="noopener">Full PDF Report &rarr;</a>
+        <a class="inline-cta" href="code/deploy_to_fabric.py" target="_blank" rel="noopener">Fabric Deploy Script &rarr;</a>
+      </div>
+
+      <div class="gallery-2">
+        <div class="img-card">
+          <img src="charts/report_figs/fabric_pipeline_live.png" alt="Microsoft Fabric Pipeline Live" loading="lazy" />
+          <div class="cap">
+            <h4>Live Pipeline: PL_Weather_EndToEnd_ETL</h4>
+            <p>5-stage branching DAG: Acquisition &rarr; Reconciled &rarr; Analytical &rarr; Parallel SQL &amp; Visualization.</p>
+          </div>
+        </div>
+        <div class="img-card">
+          <img src="charts/report_figs/fabric_lineage_live.png" alt="Microsoft Fabric Lineage" loading="lazy" />
+          <div class="cap">
+            <h4>Workspace Data Lineage</h4>
+            <p>End-to-end lineage connecting Lakehouses, SQL Analytics Endpoints, Notebooks, and Semantic Models.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="eyebrow">Automated Validation</div>
+      <h3 class="section-title" style="font-size:21px; margin-bottom:14px;">Data Quality Audit Log (11 / 11 Passed)</h3>
+      <div class="table-wrap">
+        <table id="dqTable">
+          <thead><tr><th>Run Timestamp</th><th>Check Name</th><th>Status</th><th>Details</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 
   <footer>
-    <div class="container">
-      Weather Data Processing Project (BDS2203, AIUB) · Hosted publicly via GitHub Pages ·
-      <a href="https://github.com/S4bbir/Weather-Data-Processing-Project" target="_blank" rel="noopener">Source Code &amp; Microsoft Fabric Notebooks</a>
+    <div class="wrap footer-inner">
+      <span>Data sources: Open-Meteo Weather &amp; AQ APIs, World Bank API, WMO Codes (4,380 daily records across 12 cities).</span>
+      <div class="footer-links">
+        <span>Microsoft Fabric &middot; PySpark &middot; SQL</span>
+        <a href="https://github.com/S4bbir/Weather-Data-Processing-Project" target="_blank" rel="noopener">GitHub</a>
+        <a href="report/Team-4_Weather_Data_Processing_Report.pdf" target="_blank" rel="noopener">PDF Report</a>
+      </div>
     </div>
   </footer>
 
   <script>
-    // Tab switching
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "panel-" + tabName));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
     const loadCSV = (url) =>
@@ -481,91 +915,275 @@
         });
       });
 
+    const NAVY = "#264663";
+    const TERRA = "#b84a27";
+    const INK = "#1c1917";
+    const GRID = "#ece7de";
+    const TICK = "#78716c";
+
+    Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+    Chart.defaults.font.size = 10.5;
+    Chart.defaults.color = TICK;
+
     const state = { rq: {}, monthly: [], cities: [], dq: [] };
-    let chartComfort, chartHeatAqi, chartCompare, chartWashout;
+    let chartSeason, chartComfort, chartCompare, chartWashout;
 
-    Chart.defaults.color = "#cbd5e1";
-    Chart.defaults.borderColor = "rgba(148,163,184,0.16)";
+    function renderSeasonality() {
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const bdRows = state.monthly.filter((r) => r.city_group === "Bangladesh");
+      const aqiByMonth = [];
+      const tempByMonth = [];
 
-    function renderOverviewCharts(groupFilter = "ALL") {
-      const rq7 = state.rq.rq7.filter((r) => groupFilter === "ALL" || r.city_group === groupFilter);
-      if (chartComfort) chartComfort.destroy();
-      chartComfort = new Chart(document.getElementById("chartComfort"), {
-        type: "bar",
+      for (let m = 1; m <= 12; m++) {
+        const subset = bdRows.filter((r) => r.month_num === m);
+        const avgAqi = subset.reduce((s, r) => s + r.avg_us_aqi, 0) / (subset.length || 1);
+        const avgTemp = subset.reduce((s, r) => s + r.avg_temp_c, 0) / (subset.length || 1);
+        aqiByMonth.push(+avgAqi.toFixed(1));
+        tempByMonth.push(+avgTemp.toFixed(1));
+      }
+
+      const winterMonths = [0, 1, 10, 11]; // Jan, Feb, Nov, Dec
+      const peakAqi = Math.max(...aqiByMonth);
+      const minAqi = Math.min(...aqiByMonth);
+      document.getElementById("fig1Footnote").textContent =
+        `Peak monthly AQI: ${peakAqi.toFixed(1)} (winter) · Monsoon low: ${minAqi.toFixed(1)} · N = 2,920 Bangladesh city-days`;
+
+      if (chartSeason) chartSeason.destroy();
+      chartSeason = new Chart(document.getElementById("figSeasonality"), {
         data: {
-          labels: rq7.map((r) => r.city_name),
+          labels: months,
           datasets: [
             {
-              label: "Annual Comfort Index",
-              data: rq7.map((r) => r.annual_comfort_index),
-              backgroundColor: rq7.map((r) =>
-                r.city_group === "Bangladesh" ? "rgba(16, 185, 129, 0.78)" : "rgba(56, 189, 248, 0.78)"
-              ),
-              borderRadius: 6,
+              type: "bar",
+              label: "Mean US AQI",
+              data: aqiByMonth,
+              backgroundColor: months.map((_, i) => (winterMonths.includes(i) ? TERRA : NAVY)),
+              borderRadius: 1,
+              barPercentage: 0.72,
+              yAxisID: "y",
+              order: 2,
+            },
+            {
+              type: "line",
+              label: "Mean Temp (°C)",
+              data: tempByMonth,
+              borderColor: INK,
+              backgroundColor: INK,
+              borderWidth: 1.75,
+              pointRadius: 2.5,
+              pointHoverRadius: 4,
+              tension: 0.25,
+              yAxisID: "y1",
+              order: 1,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          indexAxis: "y",
-          plugins: { legend: { display: false } },
-          scales: { x: { beginAtZero: true, max: 75 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: INK,
+              titleFont: { family: "'Inter', sans-serif", size: 12 },
+              bodyFont: { family: "'IBM Plex Mono', monospace", size: 11 },
+            },
+          },
+          scales: {
+            x: { grid: { display: false }, border: { color: "#d6cfc2" } },
+            y: {
+              position: "left",
+              beginAtZero: true,
+              suggestedMax: 200,
+              grid: { color: GRID, borderDash: [3, 3] },
+              border: { display: false },
+              ticks: { callback: (v) => v + " AQI" },
+            },
+            y1: {
+              position: "right",
+              min: 10,
+              max: 35,
+              grid: { display: false },
+              border: { display: false },
+              ticks: { callback: (v) => v + "°C" },
+            },
+          },
         },
       });
+    }
 
-      const rq1Map = Object.fromEntries(state.rq.rq1.map((r) => [r.city_name, r]));
-      const rq4Map = Object.fromEntries(state.rq.rq4.map((r) => [r.city_name, r]));
-      const names = rq7.map((r) => r.city_name);
-
-      if (chartHeatAqi) chartHeatAqi.destroy();
-      chartHeatAqi = new Chart(document.getElementById("chartHeatAqi"), {
+    function renderComfort() {
+      const rows = state.rq.rq7.slice().reverse();
+      if (chartComfort) chartComfort.destroy();
+      chartComfort = new Chart(document.getElementById("figComfort"), {
         type: "bar",
         data: {
-          labels: names,
+          labels: rows.map((r) => r.city_name),
           datasets: [
             {
-              label: "Extreme Heat Days (>=35°C)",
-              data: names.map((n) => rq1Map[n]?.extreme_heat_days_35c_plus ?? 0),
-              backgroundColor: "rgba(245, 158, 11, 0.8)",
-              borderRadius: 4,
+              label: "Comfort Index",
+              data: rows.map((r) => r.annual_comfort_index),
+              backgroundColor: rows.map((r) => (r.city_group === "Bangladesh" ? TERRA : NAVY)),
+              borderRadius: 1,
+              barPercentage: 0.68,
+            },
+          ],
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: INK },
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 70,
+              grid: { color: GRID, borderDash: [3, 3] },
+              border: { color: "#d6cfc2" },
+            },
+            y: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: { color: INK, font: { family: "'Inter', sans-serif", size: 11.5 } },
+            },
+          },
+        },
+      });
+    }
+
+    function renderBottomColumns() {
+      // Col 1: Bangladesh Rainfall bars
+      const rq2 = state.rq.rq2;
+      const maxRain = Math.max(...rq2.map((r) => r.annual_precip_mm));
+      document.getElementById("rainfallBars").innerHTML = rq2
+        .map((r, idx) => {
+          const pct = Math.round((r.annual_precip_mm / maxRain) * 100);
+          return `<div class="bar-row">
+            <div class="bar-row-top">
+              <span class="name">${r.division_city}</span>
+              <span class="val">${Math.round(r.annual_precip_mm).toLocaleString()} mm (${r.monsoon_share_pct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${idx === 0 ? "terra" : ""}" style="width:${pct}%"></div></div>
+          </div>`;
+        })
+        .join("");
+
+      // Col 2: AQI Ranking key-value list (top 7 key cities)
+      const featured = ["Delhi", "Rajshahi", "Kolkata", "Dhaka", "Sylhet", "Chattogram", "Singapore"];
+      const rq4Map = Object.fromEntries(state.rq.rq4.map((r) => [r.city_name, r]));
+      document.getElementById("aqiList").innerHTML = featured
+        .map((name) => {
+          const r = rq4Map[name];
+          if (!r) return "";
+          const isHigh = r.annual_avg_us_aqi >= 135;
+          return `<li>
+            <span class="k">${r.city_name}</span>
+            <span class="v ${isHigh ? "terra" : ""}">${r.annual_avg_us_aqi.toFixed(1)} AQI</span>
+          </li>`;
+        })
+        .join("");
+    }
+
+    function renderCompare() {
+      const cA = document.getElementById("cityA").value;
+      const cB = document.getElementById("cityB").value;
+      const metric = document.getElementById("metricSelect").value;
+      const metricLabel = document.getElementById("metricSelect").selectedOptions[0].text;
+      document.getElementById("compareTitle").textContent = `${cA} vs. ${cB} — ${metricLabel}`;
+
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const getSeries = (city) =>
+        state.monthly.filter((r) => r.city_name === city).sort((a, b) => a.month_num - b.month_num).map((r) => r[metric]);
+
+      if (chartCompare) chartCompare.destroy();
+      chartCompare = new Chart(document.getElementById("figCompare"), {
+        type: metric === "total_precip_mm" ? "bar" : "line",
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: cA,
+              data: getSeries(cA),
+              borderColor: TERRA,
+              backgroundColor: metric === "total_precip_mm" ? TERRA : "rgba(184, 74, 39, 0.12)",
+              borderWidth: 2.2,
+              pointRadius: 3,
+              tension: 0.25,
+              fill: false,
             },
             {
-              label: "Annual Avg US AQI",
-              data: names.map((n) => rq4Map[n]?.annual_avg_us_aqi ?? 0),
-              backgroundColor: "rgba(239, 68, 68, 0.75)",
-              borderRadius: 4,
+              label: cB,
+              data: getSeries(cB),
+              borderColor: NAVY,
+              backgroundColor: metric === "total_precip_mm" ? NAVY : "rgba(38, 70, 99, 0.12)",
+              borderWidth: 2.2,
+              pointRadius: 3,
+              tension: 0.25,
+              fill: false,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true } },
+          plugins: { legend: { position: "top", align: "end" }, tooltip: { backgroundColor: INK } },
+          scales: {
+            x: { grid: { display: false }, border: { color: "#d6cfc2" } },
+            y: { grid: { color: GRID, borderDash: [3, 3] }, border: { display: false } },
+          },
+        },
+      });
+    }
+
+    function renderWashout() {
+      const seasons = ["Winter", "Pre-Monsoon", "Monsoon", "Post-Monsoon"];
+      const dry = seasons.map((s) => state.rq.rq3.find((r) => r.season === s && r.rain_status.startsWith("Dry"))?.avg_pm2_5 ?? 0);
+      const rainy = seasons.map((s) => state.rq.rq3.find((r) => r.season === s && r.rain_status.startsWith("Rainy"))?.avg_pm2_5 ?? 0);
+
+      if (chartWashout) chartWashout.destroy();
+      chartWashout = new Chart(document.getElementById("figWashout"), {
+        type: "bar",
+        data: {
+          labels: seasons,
+          datasets: [
+            { label: "Dry Day (<1mm)", data: dry, backgroundColor: TERRA, borderRadius: 1, barPercentage: 0.72 },
+            { label: "Rainy Day (≥1mm)", data: rainy, backgroundColor: NAVY, borderRadius: 1, barPercentage: 0.72 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "top", align: "end" }, tooltip: { backgroundColor: INK } },
+          scales: {
+            x: { grid: { display: false }, border: { color: "#d6cfc2" } },
+            y: { beginAtZero: true, grid: { color: GRID, borderDash: [3, 3] }, border: { display: false }, ticks: { callback: (v) => v + " µg/m³" } },
+          },
         },
       });
     }
 
     function renderCityTable() {
-      const rq1Map = Object.fromEntries(state.rq.rq1.map((r) => [r.city_name, r]));
-      const rq4Map = Object.fromEntries(state.rq.rq4.map((r) => [r.city_name, r]));
-      const rq7Map = Object.fromEntries(state.rq.rq7.map((r) => [r.city_name, r]));
-      const tbody = document.querySelector("#citySummaryTable tbody");
-      tbody.innerHTML = state.cities
+      const rq1 = Object.fromEntries(state.rq.rq1.map((r) => [r.city_name, r]));
+      const rq4 = Object.fromEntries(state.rq.rq4.map((r) => [r.city_name, r]));
+      const rq7 = Object.fromEntries(state.rq.rq7.map((r) => [r.city_name, r]));
+      document.querySelector("#citySummaryTable tbody").innerHTML = state.cities
         .slice()
-        .sort((a, b) => (rq7Map[b.city_name]?.annual_comfort_index ?? 0) - (rq7Map[a.city_name]?.annual_comfort_index ?? 0))
+        .sort((a, b) => (rq7[b.city_name]?.annual_comfort_index ?? 0) - (rq7[a.city_name]?.annual_comfort_index ?? 0))
         .map((c) => {
-          const r1 = rq1Map[c.city_name] || {};
-          const r4 = rq4Map[c.city_name] || {};
-          const r7 = rq7Map[c.city_name] || {};
-          const pillCls = c.city_group === "Bangladesh" ? "bd" : "bench";
+          const r1 = rq1[c.city_name] || {};
+          const r4 = rq4[c.city_name] || {};
+          const r7 = rq7[c.city_name] || {};
+          const cls = c.city_group === "Bangladesh" ? "bd" : "bench";
           return `<tr>
             <td><strong>${c.city_name}</strong></td>
             <td>${c.country_name}</td>
-            <td><span class="pill ${pillCls}">${c.city_group === "Bangladesh" ? "Bangladesh" : "Benchmark"}</span></td>
+            <td><span class="tag ${cls}">${c.city_group === "Bangladesh" ? "Bangladesh" : "Benchmark"}</span></td>
             <td>${c.climate_zone}</td>
-            <td>${r1.avg_temp_c ?? "-"}</td>
-            <td>${r1.peak_temp_c ?? "-"}</td>
+            <td>${r1.avg_temp_c ?? "-"}&deg;C</td>
+            <td>${r1.peak_temp_c ?? "-"}&deg;C</td>
             <td>${r1.extreme_heat_days_35c_plus ?? "-"}</td>
             <td>${r4.annual_avg_us_aqi ?? "-"}</td>
             <td>${r4.unhealthy_aqi_days ?? "-"}</td>
@@ -575,74 +1193,14 @@
         .join("");
     }
 
-    function renderCompareChart() {
-      const cA = document.getElementById("cityA").value;
-      const cB = document.getElementById("cityB").value;
-      const metric = document.getElementById("metricSelect").value;
-      const metricLabel = document.getElementById("metricSelect").selectedOptions[0].text;
-      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-      const getSeries = (city) => {
-        const rows = state.monthly.filter((r) => r.city_name === city).sort((a, b) => a.month_num - b.month_num);
-        return rows.map((r) => r[metric]);
-      };
-
-      if (chartCompare) chartCompare.destroy();
-      chartCompare = new Chart(document.getElementById("chartCompare"), {
-        type: metric === "total_precip_mm" ? "bar" : "line",
-        data: {
-          labels: months,
-          datasets: [
-            {
-              label: `${cA} — ${metricLabel}`,
-              data: getSeries(cA),
-              borderColor: "#38bdf8",
-              backgroundColor: "rgba(56, 189, 248, 0.25)",
-              borderWidth: 2.5,
-              tension: 0.3,
-              fill: metric !== "total_precip_mm",
-            },
-            {
-              label: `${cB} — ${metricLabel}`,
-              data: getSeries(cB),
-              borderColor: "#10b981",
-              backgroundColor: "rgba(16, 185, 129, 0.25)",
-              borderWidth: 2.5,
-              tension: 0.3,
-              fill: false,
-            },
-          ],
-        },
-        options: { responsive: true, maintainAspectRatio: false },
-      });
-    }
-
-    function renderWashoutChart() {
-      const seasons = ["Winter", "Pre-Monsoon", "Monsoon", "Post-Monsoon"];
-      const dry = seasons.map((s) => state.rq.rq3.find((r) => r.season === s && r.rain_status.startsWith("Dry"))?.avg_pm2_5 ?? 0);
-      const rainy = seasons.map((s) => state.rq.rq3.find((r) => r.season === s && r.rain_status.startsWith("Rainy"))?.avg_pm2_5 ?? 0);
-
-      if (chartWashout) chartWashout.destroy();
-      chartWashout = new Chart(document.getElementById("chartWashout"), {
-        type: "bar",
-        data: {
-          labels: seasons,
-          datasets: [
-            { label: "Dry Days (<1mm) Avg PM2.5", data: dry, backgroundColor: "rgba(239, 68, 68, 0.78)", borderRadius: 6 },
-            { label: "Rainy Days (>=1mm) Avg PM2.5", data: rainy, backgroundColor: "rgba(56, 189, 248, 0.82)", borderRadius: 6 },
-          ],
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } },
-      });
-    }
-
-    function renderRQTable(rqKey) {
-      const rows = state.rq[rqKey] || [];
-      const table = document.getElementById("rqTable");
+    function renderRQTable(key) {
+      const rows = state.rq[key] || [];
       if (!rows.length) return;
       const cols = Object.keys(rows[0]);
-      table.querySelector("thead").innerHTML = "<tr>" + cols.map((c) => `<th>${c}</th>`).join("") + "</tr>";
-      table.querySelector("tbody").innerHTML = rows
-        .map((r) => "<tr>" + cols.map((c) => `<td>${r[c] ?? ""}</td>`).join("") + "</tr>")
+      const tbl = document.getElementById("rqTable");
+      tbl.querySelector("thead").innerHTML = "<tr>" + cols.map((c) => `<th>${c.replace(/_/g, " ")}</th>`).join("") + "</tr>";
+      tbl.querySelector("tbody").innerHTML = rows
+        .map((r) => "<tr>" + cols.map((c, i) => `<td>${i === 0 ? "<strong>" + (r[c] ?? "") + "</strong>" : (r[c] ?? "")}</td>`).join("") + "</tr>")
         .join("");
     }
 
@@ -651,8 +1209,8 @@
         .map(
           (r) => `<tr>
             <td>${r.run_timestamp}</td>
-            <td><code>${r.check_name}</code></td>
-            <td><span class="pill pass">${r.passed ? "PASSED" : "FAILED"}</span></td>
+            <td><strong>${r.check_name}</strong></td>
+            <td><span class="tag pass">${r.passed ? "PASSED" : "FAILED"}</span></td>
             <td>${r.details}</td>
           </tr>`
         )
@@ -677,27 +1235,27 @@
       state.cities = cities;
       state.dq = dq;
 
-      // Populate city dropdowns
-      const cityNames = cities.map((c) => c.city_name).sort();
-      ["cityA", "cityB"].forEach((id, idx) => {
+      const names = cities.map((c) => c.city_name).sort();
+      ["cityA", "cityB"].forEach((id, i) => {
         const sel = document.getElementById(id);
-        sel.innerHTML = cityNames.map((n) => `<option value="${n}">${n}</option>`).join("");
-        sel.value = idx === 0 ? "Dhaka" : "Singapore";
-        sel.addEventListener("change", renderCompareChart);
+        sel.innerHTML = names.map((n) => `<option value="${n}">${n}</option>`).join("");
+        sel.value = i === 0 ? "Dhaka" : "Singapore";
+        sel.addEventListener("change", renderCompare);
       });
-      document.getElementById("metricSelect").addEventListener("change", renderCompareChart);
-      document.getElementById("groupFilterOverview").addEventListener("change", (e) => renderOverviewCharts(e.target.value));
+      document.getElementById("metricSelect").addEventListener("change", renderCompare);
       document.getElementById("rqSelect").addEventListener("change", (e) => renderRQTable(e.target.value));
 
-      renderOverviewCharts("ALL");
+      renderSeasonality();
+      renderComfort();
+      renderBottomColumns();
+      renderCompare();
+      renderWashout();
       renderCityTable();
-      renderCompareChart();
-      renderWashoutChart();
       renderRQTable("rq1");
       renderDQTable();
     }
 
-    init().catch((err) => console.error("Dashboard load error:", err));
+    init().catch((err) => console.error("Dashboard init failed:", err));
   </script>
 </body>
 </html>
