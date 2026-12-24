@@ -1,0 +1,17 @@
+season,weather_category,city_days,avg_temp_c,avg_solar_radiation_mj,avg_precip_mm,avg_us_aqi
+Monsoon,Rain,949,27.8,16.46,14.79,79.05
+Monsoon,Drizzle,424,28.8,19.97,1.56,89.96
+Monsoon,Cloudy,64,28.79,21.67,0.0,111.21
+Monsoon,Clear,27,31.91,23.03,0.0,176.19
+Post-Monsoon,Clear,237,23.87,16.45,0.0,149.25
+Post-Monsoon,Drizzle,172,25.96,15.69,0.94,110.64
+Post-Monsoon,Cloudy,162,22.98,15.32,0.0,136.05
+Post-Monsoon,Rain,161,25.96,14.16,12.78,81.64
+Pre-Monsoon,Rain,372,26.23,16.69,14.64,97.38
+Pre-Monsoon,Drizzle,290,27.06,19.37,0.97,114.72
+Pre-Monsoon,Cloudy,256,26.77,20.29,0.0,139.13
+Pre-Monsoon,Clear,180,26.69,20.84,0.0,173.35
+Winter,Cloudy,520,18.38,14.0,0.0,163.7
+Winter,Clear,344,18.89,15.07,0.0,163.22
+Winter,Drizzle,136,20.61,13.92,0.9,134.17
+Winter,Rain,79,22.45,14.73,12.01,96.63

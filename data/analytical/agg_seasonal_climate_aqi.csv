@@ -1,0 +1,49 @@
+city_id,city_name,country_name,city_group,season,days_count,avg_temp_c,avg_apparent_temp_c,total_precip_mm,avg_humidity_pct,avg_wind_kmh,avg_pm2_5,avg_us_aqi,extreme_heat_days,heavy_rain_days,unhealthy_aqi_days,avg_comfort_index
+BD-BZL,Barishal,Bangladesh,Bangladesh,Monsoon,122,27.98,33.8,1334.5,87.74,16.09,16.99,64.46,0,2,0,58.91
+BD-BZL,Barishal,Bangladesh,Bangladesh,Post-Monsoon,61,25.48,29.65,167.2,81.21,10.56,47.59,123.18,0,0,20,42.8
+BD-BZL,Barishal,Bangladesh,Bangladesh,Pre-Monsoon,92,27.56,32.26,411.4,79.03,14.18,33.11,98.35,5,1,10,49.05
+BD-BZL,Barishal,Bangladesh,Bangladesh,Winter,90,20.26,21.52,7.0,77.71,9.48,81.04,166.15,0,0,77,27.05
+BD-CGP,Chattogram,Bangladesh,Bangladesh,Monsoon,122,27.43,32.57,1508.0,87.81,18.14,10.39,49.2,0,4,0,65.77
+BD-CGP,Chattogram,Bangladesh,Bangladesh,Post-Monsoon,61,26.67,30.66,172.6,75.93,11.19,21.06,77.65,0,0,0,59.57
+BD-CGP,Chattogram,Bangladesh,Bangladesh,Pre-Monsoon,92,27.9,32.01,497.5,75.23,16.25,23.49,80.83,4,2,1,55.31
+BD-CGP,Chattogram,Bangladesh,Bangladesh,Winter,90,21.35,22.4,6.8,72.04,10.81,52.81,133.77,0,0,36,41.72
+BD-DAC,Dhaka,Bangladesh,Bangladesh,Monsoon,122,28.55,34.27,948.8,83.54,13.76,24.56,80.44,9,0,5,52.51
+BD-DAC,Dhaka,Bangladesh,Bangladesh,Post-Monsoon,61,26.54,30.01,197.6,71.15,9.34,52.98,131.51,0,0,25,38.3
+BD-DAC,Dhaka,Bangladesh,Bangladesh,Pre-Monsoon,92,28.77,32.14,406.2,65.22,14.37,45.61,126.08,38,1,28,35.27
+BD-DAC,Dhaka,Bangladesh,Bangladesh,Winter,90,21.52,21.97,10.9,64.76,9.99,88.87,173.3,0,0,81,26.33
+BD-KHL,Khulna,Bangladesh,Bangladesh,Monsoon,122,28.26,34.16,1056.7,86.03,14.71,19.27,69.47,2,1,1,57.18
+BD-KHL,Khulna,Bangladesh,Bangladesh,Post-Monsoon,61,25.3,29.0,137.4,78.61,10.62,52.83,128.56,0,0,26,41.26
+BD-KHL,Khulna,Bangladesh,Bangladesh,Pre-Monsoon,92,28.58,32.67,287.9,71.25,14.55,35.12,104.08,42,0,10,44.84
+BD-KHL,Khulna,Bangladesh,Bangladesh,Winter,90,20.48,21.32,13.6,73.12,9.96,88.08,172.49,0,0,81,24.52
+BD-MYM,Mymensingh,Bangladesh,Bangladesh,Monsoon,122,28.11,34.07,1529.4,86.96,14.59,30.92,91.66,1,2,6,47.25
+BD-MYM,Mymensingh,Bangladesh,Bangladesh,Post-Monsoon,61,24.86,28.91,204.2,82.18,8.9,51.88,131.24,0,0,22,39.94
+BD-MYM,Mymensingh,Bangladesh,Bangladesh,Pre-Monsoon,92,26.3,29.79,509.2,74.41,14.3,56.8,139.13,7,0,41,34.58
+BD-MYM,Mymensingh,Bangladesh,Bangladesh,Winter,90,19.06,19.91,8.0,77.91,9.12,86.26,171.16,0,0,76,23.3
+BD-RGP,Rangpur,Bangladesh,Bangladesh,Monsoon,122,28.39,34.48,1298.3,86.01,14.01,33.33,96.08,3,1,11,45.49
+BD-RGP,Rangpur,Bangladesh,Bangladesh,Post-Monsoon,61,24.37,28.12,193.0,82.62,9.77,57.22,137.09,0,0,33,38.29
+BD-RGP,Rangpur,Bangladesh,Bangladesh,Pre-Monsoon,92,26.0,28.72,658.5,70.83,16.15,55.65,136.51,13,2,43,35.58
+BD-RGP,Rangpur,Bangladesh,Bangladesh,Winter,90,18.11,18.65,3.8,78.9,9.45,84.41,168.49,0,0,70,22.4
+BD-RJH,Rajshahi,Bangladesh,Bangladesh,Monsoon,122,28.71,34.63,1007.7,84.01,14.46,34.63,98.81,8,0,14,44.61
+BD-RJH,Rajshahi,Bangladesh,Bangladesh,Post-Monsoon,61,25.56,28.49,139.9,72.26,11.1,66.34,148.96,0,0,45,32.13
+BD-RJH,Rajshahi,Bangladesh,Bangladesh,Pre-Monsoon,92,27.88,30.94,322.9,66.33,15.15,55.61,141.45,42,0,47,31.06
+BD-RJH,Rajshahi,Bangladesh,Bangladesh,Winter,90,18.93,19.32,8.1,74.49,9.94,101.59,184.13,0,0,87,18.39
+BD-ZYL,Sylhet,Bangladesh,Bangladesh,Monsoon,122,28.06,34.32,2737.2,86.54,12.6,21.27,74.01,10,7,1,50.68
+BD-ZYL,Sylhet,Bangladesh,Bangladesh,Post-Monsoon,61,25.35,29.61,264.5,80.98,9.22,36.86,106.09,0,0,4,49.28
+BD-ZYL,Sylhet,Bangladesh,Bangladesh,Pre-Monsoon,92,25.73,29.24,891.2,76.5,14.1,51.59,131.77,0,2,39,37.65
+BD-ZYL,Sylhet,Bangladesh,Bangladesh,Winter,90,19.53,20.44,26.9,75.57,9.2,65.62,146.63,0,0,48,33.6
+IN-CCU,Kolkata,India,Regional/Global Benchmark,Monsoon,122,28.5,34.74,1453.7,85.16,12.2,27.31,84.86,7,1,8,49.19
+IN-CCU,Kolkata,India,Regional/Global Benchmark,Post-Monsoon,61,26.3,29.52,149.1,69.41,9.72,76.63,155.63,2,0,45,29.38
+IN-CCU,Kolkata,India,Regional/Global Benchmark,Pre-Monsoon,92,29.4,33.7,302.1,68.71,13.21,39.05,113.41,49,0,16,39.24
+IN-CCU,Kolkata,India,Regional/Global Benchmark,Winter,90,21.54,22.46,45.8,67.29,9.21,117.29,196.83,0,0,83,17.03
+IN-DEL,Delhi,India,Regional/Global Benchmark,Monsoon,122,30.15,35.42,606.5,72.2,11.55,59.55,171.34,41,0,60,23.88
+IN-DEL,Delhi,India,Regional/Global Benchmark,Post-Monsoon,61,23.24,24.0,25.6,58.15,8.97,85.39,169.85,0,0,49,25.35
+IN-DEL,Delhi,India,Regional/Global Benchmark,Pre-Monsoon,92,29.26,29.35,54.3,39.18,13.76,77.33,261.86,57,0,88,9.29
+IN-DEL,Delhi,India,Regional/Global Benchmark,Winter,90,16.44,15.6,29.6,68.53,9.63,107.98,190.54,0,0,79,14.61
+JP-TYO,Tokyo,Japan,Regional/Global Benchmark,Monsoon,122,27.22,31.03,495.7,72.84,13.22,22.41,77.88,31,1,0,56.88
+JP-TYO,Tokyo,Japan,Regional/Global Benchmark,Post-Monsoon,61,14.99,14.25,183.1,73.9,12.22,29.63,89.37,0,0,2,45.33
+JP-TYO,Tokyo,Japan,Regional/Global Benchmark,Pre-Monsoon,92,14.39,13.21,556.1,71.47,15.33,26.1,83.56,0,1,0,45.29
+JP-TYO,Tokyo,Japan,Regional/Global Benchmark,Winter,90,6.22,2.67,87.2,55.76,14.54,31.94,95.05,0,0,6,24.87
+SG-SIN,Singapore,Singapore,Regional/Global Benchmark,Monsoon,122,27.13,32.32,717.5,82.43,11.64,17.55,66.67,0,0,0,61.91
+SG-SIN,Singapore,Singapore,Regional/Global Benchmark,Post-Monsoon,61,26.83,31.9,384.8,82.87,12.1,19.31,69.48,0,0,0,61.26
+SG-SIN,Singapore,Singapore,Regional/Global Benchmark,Pre-Monsoon,92,26.59,32.05,947.4,86.33,10.31,18.99,69.08,0,1,0,60.42
+SG-SIN,Singapore,Singapore,Regional/Global Benchmark,Winter,90,25.81,30.15,824.1,84.44,13.9,14.34,60.01,0,2,0,66.39

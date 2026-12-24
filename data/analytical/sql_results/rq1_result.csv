@@ -1,0 +1,13 @@
+city_name,country_name,city_group,avg_temp_c,peak_temp_c,avg_diurnal_range_c,extreme_heat_days_35c_plus
+Delhi,India,Regional/Global Benchmark,25.39,43.8,10.55,98
+Kolkata,India,Regional/Global Benchmark,26.64,42.2,8.57,58
+Rajshahi,Bangladesh,Bangladesh,25.56,42.1,9.54,50
+Dhaka,Bangladesh,Bangladesh,26.54,39.6,8.71,47
+Khulna,Bangladesh,Bangladesh,25.93,39.3,9.15,44
+Tokyo,Japan,Regional/Global Benchmark,16.76,38.7,8.18,31
+Rangpur,Bangladesh,Bangladesh,24.58,39.4,9.19,16
+Sylhet,Bangladesh,Bangladesh,24.92,36.9,9.32,10
+Mymensingh,Bangladesh,Bangladesh,24.88,38.6,8.73,8
+Barishal,Bangladesh,Bangladesh,25.56,37.3,7.44,5
+Chattogram,Bangladesh,Bangladesh,25.92,35.9,7.46,4
+Singapore,Singapore,Regional/Global Benchmark,26.62,34.0,7.67,0

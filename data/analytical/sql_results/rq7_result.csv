@@ -1,0 +1,13 @@
+comfort_rank,city_name,country_name,city_group,annual_comfort_index,winter_comfort,monsoon_comfort,avg_temp_c,avg_us_aqi
+1,Singapore,Singapore,Regional/Global Benchmark,62.53,66.39,61.91,26.62,66.1
+2,Chattogram,Bangladesh,Bangladesh,56.17,41.72,65.77,25.92,82.78
+3,Barishal,Bangladesh,Bangladesh,45.88,27.05,58.91,25.56,107.89
+4,Tokyo,Japan,Regional/Global Benchmark,44.13,24.87,56.88,16.76,85.47
+5,Khulna,Bangladesh,Bangladesh,43.36,24.52,57.18,25.93,113.47
+6,Sylhet,Bangladesh,Bangladesh,42.95,33.6,50.68,24.92,111.84
+7,Dhaka,Bangladesh,Bangladesh,39.34,26.33,52.51,26.54,123.38
+8,Mymensingh,Bangladesh,Bangladesh,36.93,23.3,47.25,24.88,129.84
+9,Rangpur,Bangladesh,Bangladesh,36.09,22.4,45.49,24.58,130.98
+10,Kolkata,India,Regional/Global Benchmark,35.44,17.03,49.19,26.64,131.49
+11,Rajshahi,Bangladesh,Bangladesh,32.64,18.39,44.61,25.56,138.98
+12,Delhi,India,Regional/Global Benchmark,18.16,14.61,23.88,25.39,198.64

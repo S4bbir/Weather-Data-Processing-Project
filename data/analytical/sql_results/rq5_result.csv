@@ -1,0 +1,7 @@
+geography_type,elevation_band,city_count,avg_temp_c,avg_apparent_temp_c,avg_heat_stress_delta_c,avg_humidity_pct,avg_max_wind_kmh
+Coastal,Elevated (>30m),1,16.76,16.74,-0.02,68.46,13.91
+Coastal,Lowland (<=10m),4,26.01,29.91,3.9,78.15,12.97
+Coastal,Mid-Low (11-30m),1,26.62,31.64,5.03,83.98,11.94
+Inland,Elevated (>30m),3,24.96,28.0,3.03,73.62,11.83
+Inland,Lowland (<=10m),1,26.54,29.99,3.45,72.22,12.24
+Inland,Mid-Low (11-30m),2,25.22,28.77,3.55,78.0,12.59

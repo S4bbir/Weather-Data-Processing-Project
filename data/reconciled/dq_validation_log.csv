@@ -1,0 +1,12 @@
+run_timestamp,check_name,passed,details
+2026-12-20T20:21:15,cities_non_empty,True,"Expected 12 cities, got 12"
+2026-12-20T20:21:15,weather_no_null_keys,True,Null key check
+2026-12-20T20:21:15,aq_no_null_keys,True,Null key check
+2026-12-20T20:21:15,weather_unique_pk,True,Composite PK uniqueness
+2026-12-20T20:21:15,aq_unique_pk,True,Composite PK uniqueness
+2026-12-20T20:21:15,weather_temp_bounds,True,Temp max >= min
+2026-12-20T20:21:15,weather_humidity_bounds,True,Humidity 0-100%
+2026-12-20T20:21:15,aq_non_negative_pm25,True,PM2.5 >= 0
+2026-12-20T20:21:15,weather_city_fk,True,Weather -> Cities FK
+2026-12-20T20:21:15,aq_city_fk,True,AQ -> Cities FK
+2026-12-20T20:21:15,weather_wmo_fk,True,Weather -> WMO FK

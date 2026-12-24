@@ -1,0 +1,128 @@
+[
+  {
+    "weather_code": 0,
+    "weather_description": "Clear sky",
+    "weather_category": "Clear",
+    "severity_level": 1
+  },
+  {
+    "weather_code": 1,
+    "weather_description": "Mainly clear",
+    "weather_category": "Clear",
+    "severity_level": 1
+  },
+  {
+    "weather_code": 2,
+    "weather_description": "Partly cloudy",
+    "weather_category": "Cloudy",
+    "severity_level": 1
+  },
+  {
+    "weather_code": 3,
+    "weather_description": "Overcast",
+    "weather_category": "Cloudy",
+    "severity_level": 2
+  },
+  {
+    "weather_code": 45,
+    "weather_description": "Fog",
+    "weather_category": "Fog",
+    "severity_level": 2
+  },
+  {
+    "weather_code": 48,
+    "weather_description": "Depositing rime fog",
+    "weather_category": "Fog",
+    "severity_level": 3
+  },
+  {
+    "weather_code": 51,
+    "weather_description": "Light drizzle",
+    "weather_category": "Drizzle",
+    "severity_level": 2
+  },
+  {
+    "weather_code": 53,
+    "weather_description": "Moderate drizzle",
+    "weather_category": "Drizzle",
+    "severity_level": 2
+  },
+  {
+    "weather_code": 55,
+    "weather_description": "Dense drizzle",
+    "weather_category": "Drizzle",
+    "severity_level": 3
+  },
+  {
+    "weather_code": 61,
+    "weather_description": "Slight rain",
+    "weather_category": "Rain",
+    "severity_level": 2
+  },
+  {
+    "weather_code": 63,
+    "weather_description": "Moderate rain",
+    "weather_category": "Rain",
+    "severity_level": 3
+  },
+  {
+    "weather_code": 65,
+    "weather_description": "Heavy rain",
+    "weather_category": "Rain",
+    "severity_level": 4
+  },
+  {
+    "weather_code": 71,
+    "weather_description": "Slight snowfall",
+    "weather_category": "Snow",
+    "severity_level": 3
+  },
+  {
+    "weather_code": 73,
+    "weather_description": "Moderate snowfall",
+    "weather_category": "Snow",
+    "severity_level": 4
+  },
+  {
+    "weather_code": 75,
+    "weather_description": "Heavy snowfall",
+    "weather_category": "Snow",
+    "severity_level": 5
+  },
+  {
+    "weather_code": 80,
+    "weather_description": "Slight rain showers",
+    "weather_category": "Rain",
+    "severity_level": 2
+  },
+  {
+    "weather_code": 81,
+    "weather_description": "Moderate rain showers",
+    "weather_category": "Rain",
+    "severity_level": 3
+  },
+  {
+    "weather_code": 82,
+    "weather_description": "Violent rain showers",
+    "weather_category": "Rain",
+    "severity_level": 5
+  },
+  {
+    "weather_code": 95,
+    "weather_description": "Thunderstorm",
+    "weather_category": "Thunderstorm",
+    "severity_level": 5
+  },
+  {
+    "weather_code": 96,
+    "weather_description": "Thunderstorm with slight hail",
+    "weather_category": "Thunderstorm",
+    "severity_level": 5
+  },
+  {
+    "weather_code": 99,
+    "weather_description": "Thunderstorm with heavy hail",
+    "weather_category": "Thunderstorm",
+    "severity_level": 5
+  }
+]

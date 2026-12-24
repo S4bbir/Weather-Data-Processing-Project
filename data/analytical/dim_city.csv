@@ -1,0 +1,13 @@
+city_id,city_name,country_code,division_or_state,latitude,longitude,elevation_m,population,climate_zone,is_coastal,is_bangladesh,country_name,continent_region,income_level,capital_city,city_group,elevation_band
+BD-BZL,Barishal,BD,Barishal,22.701,90.3535,2,419351,Tropical Monsoon (Am),1,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Lowland (<=10m)
+BD-CGP,Chattogram,BD,Chattogram,22.3569,91.7832,6,3227246,Tropical Monsoon (Am),1,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Lowland (<=10m)
+BD-DAC,Dhaka,BD,Dhaka,23.8103,90.4125,4,10278882,Tropical Savanna (Aw),0,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Lowland (<=10m)
+BD-KHL,Khulna,BD,Khulna,22.8456,89.5403,9,718735,Tropical Savanna (Aw),1,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Lowland (<=10m)
+BD-MYM,Mymensingh,BD,Mymensingh,24.7471,90.4203,19,576722,Humid Subtropical (Cwa),0,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Mid-Low (11-30m)
+BD-RGP,Rangpur,BD,Rangpur,25.7439,89.2752,34,708384,Humid Subtropical (Cwa),0,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Elevated (>30m)
+BD-RJH,Rajshahi,BD,Rajshahi,24.3745,88.6042,18,552791,Tropical Savanna (Aw),0,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Mid-Low (11-30m)
+BD-ZYL,Sylhet,BD,Sylhet,24.8949,91.8687,35,532426,Humid Subtropical (Cwa),0,1,Bangladesh,South Asia,Lower middle income,Dhaka,Bangladesh,Elevated (>30m)
+IN-CCU,Kolkata,IN,West Bengal,22.5726,88.3639,9,14850000,Tropical Savanna (Aw),1,0,India,South Asia,Lower middle income,New Delhi,Regional/Global Benchmark,Lowland (<=10m)
+IN-DEL,Delhi,IN,NCT Delhi,28.6139,77.209,216,32941000,Hot Semi-Arid (BSh),0,0,India,South Asia,Lower middle income,New Delhi,Regional/Global Benchmark,Elevated (>30m)
+JP-TYO,Tokyo,JP,Kanto,35.6762,139.6503,40,37115000,Humid Subtropical (Cfa),1,0,Japan,East Asia & Pacific,High income,Tokyo,Regional/Global Benchmark,Elevated (>30m)
+SG-SIN,Singapore,SG,Central Region,1.3521,103.8198,15,5917600,Tropical Rainforest (Af),1,0,Singapore,East Asia & Pacific,High income,Singapore,Regional/Global Benchmark,Mid-Low (11-30m)

@@ -1,0 +1,13 @@
+city_name,country_name,city_group,annual_avg_pm2_5,peak_hourly_pm2_5,annual_avg_us_aqi,unhealthy_aqi_days,pollution_rank
+Delhi,India,Regional/Global Benchmark,80.29,369.7,198.64,276,1
+Rajshahi,Bangladesh,Bangladesh,61.73,312.0,138.98,193,2
+Kolkata,India,Regional/Global Benchmark,60.7,363.2,131.49,152,3
+Rangpur,Bangladesh,Bangladesh,55.54,244.9,130.98,157,4
+Mymensingh,Bangladesh,Bangladesh,54.59,244.9,129.84,145,5
+Dhaka,Bangladesh,Bangladesh,50.47,253.3,123.38,139,6
+Khulna,Bangladesh,Bangladesh,45.84,259.8,113.47,118,7
+Sylhet,Bangladesh,Bangladesh,42.45,192.3,111.84,92,8
+Barishal,Bangladesh,Bangladesh,41.96,194.2,107.89,107,9
+Tokyo,Japan,Regional/Global Benchmark,26.9,157.4,85.47,8,10
+Chattogram,Bangladesh,Bangladesh,25.93,128.1,82.78,37,11
+Singapore,Singapore,Regional/Global Benchmark,17.41,163.4,66.1,0,12
